@@ -1,5 +1,5 @@
-const V = "todo-gluecksrad-0.2.0";
-const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-180.png", "fonts/lilita-one.woff2", "fonts/figtree.woff2"];
+const V = "todo-gluecksrad-0.3.0";
+const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-180.png", "fonts/familjen-grotesk.woff2"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

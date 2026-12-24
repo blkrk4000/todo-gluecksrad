@@ -8,73 +8,76 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#ffc629">
+<meta name="theme-color" content="#f2e5bc" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#282828" media="(prefers-color-scheme:dark)">
 <style>
-@font-face{font-family:"Lilita One";src:url(fonts/lilita-one.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#ffc629,#35123f);--ink:light-dark(#23102b,#fff3d6);--card:light-dark(#fff,#4a1d56);--red:#d92f26;--line:light-dark(#23102b,#fff3d6)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@font-face{font-family:"Familjen Grotesk";src:url(fonts/familjen-grotesk.woff2) format("woff2");font-weight:400 700;font-display:swap}
+/* Gruvbox; Felder f0 bis f3: Akzentfarben zu 30 % auf den Hintergrund gemischt */
+:root{color-scheme:light dark;--bg:light-dark(#f2e5bc,#282828);--ink:light-dark(#3c3836,#ebdbb2);--soft:light-dark(#665c54,#bdae93);--field:light-dark(#fbf1c7,#32302f);--line:light-dark(#bdae93,#665c54);--acc:light-dark(#076678,#83a598);--on:light-dark(#fbf1c7,#282828);
+--f0:light-dark(#c9cfa3,#3b4b3c);--f1:light-dark(#eace8e,#5d4a26);--f2:light-dark(#bec8ac,#314445);--f3:light-dark(#eabc88,#5c3820)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Lilita One",Figtree,sans-serif;font-weight:400;line-height:1.05;margin:0}
-h1{font-size:34px}h2{font-size:22px}p{margin:0}
-main{max-width:1120px;margin:auto;padding:20px 16px 32px;display:grid;gap:20px 32px;grid-template-columns:minmax(0,1fr)}
-button{font:700 16px Figtree,system-ui,sans-serif;min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
-button:disabled,textarea:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid #1f5fd6;outline-offset:3px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-@media(min-width:680px){main{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}h1{grid-column:1/-1}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+p{margin:0}
+main{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr)}
+#wheel{display:block;width:100%;height:360px;cursor:pointer;touch-action:manipulation}
+#wheel text{font-weight:600;fill:var(--ink)}#disc path{stroke:var(--bg)}
+.f0{fill:var(--f0)}.f1{fill:var(--f1)}.f2{fill:var(--f2)}.f3{fill:var(--f3)}
+#disc .win{fill:var(--acc)}#disc text.wt{fill:var(--on)}
+#side{padding:20px 16px 32px;display:grid;gap:20px;align-content:center;max-width:620px}
+h1{font-size:18px;font-weight:600;margin:0;color:var(--soft)}
+#now{font-size:clamp(28px,4.4vw,46px);font-weight:600;line-height:1.12;min-height:2.24em;overflow-wrap:anywhere;display:flex;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button{font:600 16px "Familjen Grotesk",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+#spin{background:var(--acc);border-color:var(--acc);color:var(--on);font-size:18px;min-height:52px;padding-inline:32px}
+button:disabled,textarea:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+details{border-top:1.5px solid var(--line);padding-top:8px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}
+details[open] summary::before{transform:rotate(45deg)}
+.in{display:grid;gap:12px;padding-top:4px}
+#list{width:100%;height:210px;resize:vertical;font:16px/1.6 "Familjen Grotesk",system-ui,sans-serif;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);white-space:pre;overflow-x:auto}
+label.c{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.c input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+small{font-size:14px;color:var(--soft)}
+[hidden]{display:none!important}
+@media(min-width:680px){main{grid-template-columns:min(56vw,68vh) minmax(0,1fr);align-items:center}#wheel{height:auto;aspect-ratio:292/430}#side{padding:24px clamp(20px,4vw,64px)}}
 </style>
 </head>
 <body>
 <main>
-<h1>Todo-Glücksrad</h1>
-<style>
-#stage{display:grid;gap:14px;justify-items:center;align-content:start}
-#wheel{width:min(100%,560px);display:block;touch-action:manipulation;cursor:pointer}
-#out{width:100%;text-align:center;min-height:128px;display:grid;gap:12px;align-content:start;justify-items:center}
-#now{font:400 clamp(22px,3.4vw,32px)/1.15 "Lilita One",Figtree,sans-serif;overflow-wrap:anywhere}
-#acts{justify-content:center}#acts[hidden]{display:none}
-#spin{background:var(--red);border-color:var(--red);color:#fff;font-size:18px;padding-inline:28px}
-</style>
-<section id="stage" aria-label="Glücksrad">
-<svg id="wheel" viewBox="-212 -222 424 434" role="img" aria-label="Rad mit allen Todos">
-<circle r="208" fill="#23102b"/><g id="disc"></g>
-<g id="bulbs"></g>
-<circle r="30" fill="#23102b"/><circle r="22" fill="#ffc629"/><circle cx="-6" cy="-7" r="6" fill="#fff" opacity=".7"/>
-<path d="M-17-220H17L0-176Z" fill="#fff" stroke="#23102b" stroke-width="5" stroke-linejoin="round"/>
+<svg id="wheel" viewBox="-60 -215 292 430" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="Rad mit allen Todos, Zeiger rechts">
+<g id="disc"></g>
+<circle r="30" fill="var(--bg)"/>
+<path d="M224-14V14L178 0Z" fill="var(--acc)" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round"/>
 </svg>
-<div id="out">
-<p id="now">Bereit zum Drehen</p>
-<div class="row" id="acts" hidden><button id="take">Vom Rad nehmen</button><button id="copy">Titel kopieren</button></div>
-<button id="spin">Drehen</button>
-<p id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
-</div>
-</section>
-<style>
-#side{display:grid;gap:12px;align-content:start}
-#list{width:100%;min-height:300px;resize:vertical;font:16px/1.6 Figtree,system-ui,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);white-space:pre;overflow-x:auto}
-label.c{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
-.c input{width:20px;height:20px;accent-color:var(--red);flex:none}
-small{font-size:14px}
-</style>
 <section id="side">
-<h2 id="count">Todos</h2>
+<h1>Todo-Glücksrad</h1>
+<p id="now">Bereit zum Drehen</p>
+<div class="row"><button id="spin">Drehen</button></div>
+<div class="row" id="acts"><button id="take">Vom Rad nehmen</button><button id="copy">Titel kopieren</button></div>
+<p id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+<details id="box">
+<summary id="count">Todos</summary>
+<div class="in">
 <label for="list">In Things markieren, Cmd+C, hier Cmd+V. Eine Zeile ist ein Todo.</label>
 <textarea id="list" spellcheck="false"></textarea>
 <small id="hint">Das sind Beispiele. Beim ersten Einfügen einer Liste verschwinden sie.</small>
 <div class="row"><button id="clear">Leeren</button><button id="undo" disabled>Rückgängig</button></div>
 <div><label class="c"><input type="checkbox" id="auto">Gezogenes Todo beim nächsten Dreh entfernen</label>
 <label class="c"><input type="checkbox" id="snd" checked>Ton</label></div>
-<small>Leertaste dreht das Rad. v0.2.0</small>
+<small>Leertaste dreht das Rad. Cmd+V außerhalb des Textfelds ersetzt die ganze Liste. v0.3.0</small>
+</div>
+</details>
 </section>
 </main>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='todo-rad',NS='http://www.w3.org/2000/svg';
 const DEMO=['Lesen: 20 Seiten im Buch','Aufräumen: Schreibtisch','Bezahlen: Rechnung','Sortieren: Belege','Recherchieren: neue Kopfhörer','Anrufen: Werkstatt','Einstellen: Artikel bei eBay','Nerden: Shortcuts ausmisten'];
-const COL=[['#d92f26','#fff'],['#fff','#23102b'],['#1f5fd6','#fff'],['#ff9dbb','#23102b']];
+const ZEIGER=90; // Grad im Uhrzeigersinn ab oben
 let items=[],rot=0,busy=false,win=-1,demo=true,back=null,ac=null;
 
 // Kästchen und Aufzählungszeichen weg; Erledigtes, Links und Überschriften ignorieren
@@ -92,24 +95,28 @@ const turn=()=>$('disc').setAttribute('transform',`rotate(${rot})`);
 
 function draw(){
   const g=$('disc'),n=items.length,a=360/n;g.replaceChildren();
-  if(!n)el('circle',{r:190,fill:'#ff9dbb'},g);
-  const fs=Math.min(15,115*2*Math.PI/n*.72),max=Math.floor(138/(fs*.54));
+  if(!n)el('circle',{r:190,class:'f2'},g);
+  const fs=Math.min(14.5,115*2*Math.PI/n*.72),max=Math.floor(140/(fs*.48));
   items.forEach((t,i)=>{
-    const c=COL[n>1&&i===n-1&&i%4===0?1:i%4];
-    if(n===1)el('circle',{r:190,fill:c[0]},g);
-    else el('path',{d:`M0 0L${pt(i*a,190)}A190 190 0 ${a>180?1:0} 1 ${pt((i+1)*a,190)}Z`,fill:c[0],stroke:'#23102b','stroke-width':n>60?.5:1.5},g);
+    const c=i===win?'win':'f'+(n>1&&i===n-1&&i%4===0?1:i%4);
+    if(n===1)el('circle',{r:190,class:c},g);
+    else el('path',{d:`M0 0L${pt(i*a,190)}A190 190 0 ${a>180?1:0} 1 ${pt((i+1)*a,190)}Z`,class:c,'stroke-width':n>60?.5:2},g);
     if(fs>=4.5){
-      const x=el('text',{transform:`rotate(${(i+.5)*a-90})`,x:180,'text-anchor':'end','dominant-baseline':'central','font-size':fs,'font-weight':700,fill:c[1]},g);
+      const x=el('text',{transform:`rotate(${(i+.5)*a-90})`,x:172,'text-anchor':'end','dominant-baseline':'central','font-size':fs,class:i===win?'wt':''},g);
       x.textContent=t.length>max?t.slice(0,max-1).trimEnd()+'…':t;
     }
   });
   turn();
 }
+// Sanfter Anlauf (erste 15 %), dann langes Auslaufen
+const RUN=.15,V=1/(RUN/2+(1-RUN)/4);
+const ease=p=>p<RUN?V*p*p/(2*RUN):V*(RUN/2+(1-RUN)/4*(1-(1-(p-RUN)/(1-RUN))**4));
+
 function sync(){
   items=clean($('list').value);
   $('count').textContent=items.length===1?'1 Todo auf dem Rad':items.length+' Todos auf dem Rad';
   $('hint').hidden=!demo;$('undo').disabled=busy||back===null;$('spin').disabled=busy||!items.length;
-  $('clear').disabled=busy||!items.length;$('list').disabled=busy;$('acts').hidden=busy||win<0;
+  $('clear').disabled=busy||!items.length;$('list').disabled=busy;for(const b of ['take','copy'])$(b).disabled=busy||win<0;
   draw();save();
 }
 const reset=m=>{win=-1;$('now').textContent=m||(items.length?'Bereit zum Drehen':'Liste einfügen und drehen')};
@@ -124,15 +131,15 @@ function spin(){
   if(busy||!items.length)return;
   if(win>=0&&$('auto').checked){takeOff();if(!items.length)return}
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
-  const n=items.length,a=360/n,pick=Math.floor(rnd()*n),at=(pick+.12+rnd()*.76)*a;
-  const from=rot%360,to=from+360*6+(((-at-from)%360)+360)%360;
-  const ms=matchMedia('(prefers-reduced-motion:reduce)').matches?0:5200;
+  const n=items.length,a=360/n,pick=Math.floor(rnd()*n),at=(pick+.35+rnd()*.3)*a;
+  const from=rot%360,to=from+360*4+(((ZEIGER-at-from)%360)+360)%360;
+  const ms=matchMedia('(prefers-reduced-motion:reduce)').matches?0:5000;
   win=-1;busy=true;sync();
   let t0=null,last=-1;
   const step=t=>{
     t0??=t;const p=ms?Math.min(1,(t-t0)/ms):1;
-    rot=from+(to-from)*(1-(1-p)**4);turn();
-    const i=p===1?pick:Math.floor((((-rot%360)+360)%360)/a)%n;
+    rot=from+(to-from)*ease(p);turn();
+    const i=p===1?pick:Math.floor(((((ZEIGER-rot)%360)+360)%360)/a)%n;
     if(i!==last){last=i;$('now').textContent=items[i];if(p<1)beep(900,.04,.08)}
     if(p<1)return requestAnimationFrame(step);
     busy=false;win=pick;sync();$('live').textContent='Gezogen: '+items[pick];
@@ -145,28 +152,30 @@ $('spin').onclick=$('wheel').onclick=spin;
 $('take').onclick=takeOff;
 $('copy').onclick=async()=>{let m='Kopiert';try{await navigator.clipboard.writeText(items[win])}catch{m='Kopieren nicht möglich'}
   $('copy').textContent=m;setTimeout(()=>$('copy').textContent='Titel kopieren',1500)};
-$('clear').onclick=()=>{demo=false;put('')};
+$('clear').onclick=()=>{demo=false;put('');$('list').focus()};
 $('undo').onclick=()=>{const b=back;put(b);back=null;sync()};
 $('auto').onchange=$('snd').onchange=save;
 $('list').oninput=()=>{demo=false;items=clean($('list').value);reset();sync()};
-$('list').onpaste=e=>{
-  const t=e.clipboardData.getData('text/plain');if(!demo&&!/\n/.test(t.trim()))return;
-  e.preventDefault();const l=$('list'),all=l.selectionStart===0&&l.selectionEnd===l.value.length;
-  const old=demo||all?[]:clean(l.value);demo=false;put([...old,...pasted(t)].join('\n'));
-};
-addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!/TEXTAREA|INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();spin()}});
+addEventListener('paste',e=>{
+  if(busy)return;
+  const t=e.clipboardData.getData('text/plain'),l=$('list'),drin=e.target===l;
+  if(drin&&!demo&&!/\n/.test(t.trim()))return;
+  const neu=pasted(t);if(!neu.length)return;
+  e.preventDefault();const all=l.selectionStart===0&&l.selectionEnd===l.value.length;
+  const old=demo||all||!drin?[]:clean(l.value);demo=false;put([...old,...neu].join('\n'));$('box').open=false;
+});
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!/TEXTAREA|INPUT|BUTTON|SUMMARY/.test(e.target.tagName)){e.preventDefault();spin()}});
 
-for(let i=0;i<24;i++){const [x,y]=pt(i*15+7.5,199).split(' ');el('circle',{cx:x,cy:y,r:4,fill:i%2?'#fff':'#ffc629'},$('bulbs'))}
 let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
 $('list').value=s?.t??DEMO.join('\n');demo=s?.demo??true;$('auto').checked=!!s?.auto;$('snd').checked=s?.snd??true;
-items=clean($('list').value);reset();sync();
+items=clean($('list').value);reset();sync();$('box').open=demo||!items.length;
 
 // Übergabe aus Things: ...#t=<Titel, mit Zeilenumbruch getrennt, URL-kodiert>. Der Teil nach # geht nie an den Server.
 function fromHash(){
   if(busy||!location.hash.startsWith('#t='))return;
   let l=[];try{l=clean(decodeURIComponent(location.hash.slice(3)))}catch{}
   history.replaceState(null,'',location.pathname);
-  if(l.length){const d=demo;demo=false;put(l.join('\n'));if(d){back=null;sync()}}
+  if(l.length){const d=demo;demo=false;put(l.join('\n'));if(d){back=null;sync()}$('box').open=false}
 }
 fromHash();addEventListener('hashchange',fromHash);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');

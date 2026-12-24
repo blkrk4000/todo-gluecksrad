@@ -6,10 +6,10 @@ Glücksrad für Todos als Web-App (PWA): Liste einfügen, drehen, eine Aufgabe z
 
 ## Bedienung
 
-- Todos in Things markieren, Cmd+C, im Textfeld Cmd+V (eine Zeile ist ein Todo)
+- Todos in Things markieren, Cmd+C, in der App Cmd+V (eine Zeile ist ein Todo); im Textfeld wird ergänzt, außerhalb die ganze Liste ersetzt
 - Drehen per Knopf, Klick aufs Rad oder Leertaste; jedes Todo hat die gleiche Chance
 - Gezogenes Todo vom Rad nehmen oder Titel kopieren
-- Hell/Dunkel folgt dem System, offline nutzbar, installierbar
+- Farben: Gruvbox, gedämpft; Hell/Dunkel folgt dem System, offline nutzbar, installierbar
 
 ## Direkt aus Things
 
@@ -27,4 +27,4 @@ Entwickelt mit Claude.
 
 ## Lizenz
 
-MIT. Schriften Lilita One und Figtree: SIL Open Font License (siehe `fonts/`).
+MIT. Schrift Familjen Grotesk: SIL Open Font License (siehe `fonts/`).
