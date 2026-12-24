@@ -26,7 +26,8 @@ main{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr)}
 #disc .win{fill:var(--acc)}#disc text.wt{fill:var(--on)}
 #side{padding:12px 16px 24px;display:grid;gap:14px;align-content:center;max-width:620px}
 h1{font-size:18px;font-weight:600;margin:0;color:var(--soft)}
-#now{font-size:clamp(26px,min(3.6vw,6dvh),46px);font-weight:600;line-height:1.12;min-height:2.24em;overflow-wrap:anywhere;display:flex;align-items:center}
+#now{--f:clamp(26px,min(3.6vw,6dvh),46px);--k:1;font-size:calc(var(--f)*var(--k));font-weight:600;line-height:1.12;height:calc(var(--f)*2.4);overflow-wrap:anywhere;display:flex;align-items:center}
+#now.ruhig{color:var(--soft)}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 button{font:600 16px "Familjen Grotesk",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
 #spin{background:var(--acc);border-color:var(--acc);color:var(--on);font-size:18px;padding-inline:32px}
@@ -70,7 +71,7 @@ small{font-size:14px;color:var(--soft)}
 <div class="row"><button id="paste">Einfügen</button><button id="clear">Leeren</button><button id="undo" disabled>Rückgängig</button></div>
 <div class="row" style="column-gap:24px;row-gap:0"><label class="c"><input type="checkbox" id="auto">Gezogenes beim nächsten Dreh entfernen</label>
 <label class="c"><input type="checkbox" id="snd" checked>Ton</label></div>
-<small>„Einfügen“ ersetzt die ganze Liste.<span class="maus"> Leertaste dreht das Rad.</span> v0.4.1</small>
+<small>„Einfügen“ ersetzt die ganze Liste.<span class="maus"> Leertaste dreht das Rad.</span> v0.5.0</small>
 </div>
 </details>
 </section>
@@ -83,12 +84,16 @@ const ZEIGER=90; // Grad im Uhrzeigersinn ab oben
 let items=[],rot=0,busy=false,win=-1,demo=true,back=null,ac=null;
 
 // Kästchen und Aufzählungszeichen weg; Erledigtes, Links und Überschriften ignorieren
+// Things kopiert das Datum mit ("25.12.2026 Titel")
+const DATUM=/^\s*\d{1,2}\.\d{1,2}\.\d{4}(?=\s|$)\s*/;
 const BOX=/^\s*(?:[-*•]\s*)?\[\s?\]\s*/;
 const clean=t=>t.split(/\r?\n/).filter(l=>!/^\s*(?:[-*•]\s*)?\[[xX]\]/.test(l)&&!/^\s*(https?:|things:|#)/.test(l))
-  .map(l=>l.replace(BOX,'').replace(/^\s*[-*•]\s+/,'').trim()).filter(Boolean);
+  .map(l=>l.replace(BOX,'').replace(/^\s*[-*•]\s+/,'').replace(DATUM,'').trim()).filter(Boolean);
 // Beim Einfügen: gibt es Kästchen, sind Zeilen ohne Kästchen Notizen
 const pasted=t=>{const b=t.split(/\r?\n/).filter(l=>BOX.test(l));return clean(b.length?b.join('\n'):t)};
 
+// Anzeige mit fester Höhe: lange Titel werden kleiner statt die Seite zu verschieben
+const zeig=(t,ruhig)=>{const e=$('now');e.textContent=t.length>190?t.slice(0,189).trimEnd()+'…':t;e.style.setProperty('--k',t.length>95?.52:t.length>44?.7:1);e.className=ruhig?'ruhig':''};
 const state=()=>({t:$('list').value,demo,auto:$('auto').checked,snd:$('snd').checked});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}};
 const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
@@ -98,7 +103,8 @@ const turn=()=>$('disc').setAttribute('transform',`rotate(${rot})`);
 function draw(){
   const g=$('disc'),n=items.length,a=360/n;g.replaceChildren();
   if(!n)el('circle',{r:190,class:'f2'},g);
-  const fs=Math.min(14.5,115*2*Math.PI/n*.72),max=Math.floor(140/(fs*.48));
+  // Schrift so groß, dass sich die Titel auch innen nicht überlappen
+  const u=2*Math.PI/n/1.1,fs=Math.min(14.5,Math.max(75*u,Math.min(6,120*u))),max=Math.floor((172-Math.max(33,fs/u))/(fs*.48));
   items.forEach((t,i)=>{
     const c=i===win?'win':'f'+(n>1&&i===n-1&&i%4===0?1:i%4);
     if(n===1)el('circle',{r:190,class:c},g);
@@ -121,7 +127,7 @@ function sync(){
   $('clear').disabled=busy||!items.length;$('list').disabled=busy;for(const b of ['take','copy'])$(b).disabled=busy||win<0;
   draw();save();
 }
-const reset=m=>{win=-1;$('now').textContent=m||(items.length?'Bereit zum Drehen':'Liste einfügen und drehen')};
+const reset=m=>{win=-1;zeig(m||(items.length?'Bereit zum Drehen':'Liste einfügen und drehen'))};
 function put(t,m){back=$('list').value;$('list').value=t;items=clean(t);reset(m);sync()}
 function takeOff(){const t=items[win];put(items.filter((_,i)=>i!==win).join('\n'),items.length>1?'Bereit zum Drehen':'Rad ist leer');return t}
 
@@ -136,15 +142,15 @@ function spin(){
   const n=items.length,a=360/n,pick=Math.floor(rnd()*n),at=(pick+.35+rnd()*.3)*a;
   const from=rot%360,to=from+360*4+(((ZEIGER-at-from)%360)+360)%360;
   const ms=matchMedia('(prefers-reduced-motion:reduce)').matches?0:5000;
-  win=-1;busy=true;sync();
+  win=-1;busy=true;sync();zeig('Dreht …',true);
   let t0=null,last=-1;
   const step=t=>{
     t0??=t;const p=ms?Math.min(1,(t-t0)/ms):1;
     rot=from+(to-from)*ease(p);turn();
     const i=p===1?pick:Math.floor(((((ZEIGER-rot)%360)+360)%360)/a)%n;
-    if(i!==last){last=i;$('now').textContent=items[i];if(p<1)beep(900,.04,.08)}
+    if(i!==last){last=i;if(p<1)beep(900,.04,.08)}
     if(p<1)return requestAnimationFrame(step);
-    busy=false;win=pick;sync();$('live').textContent='Gezogen: '+items[pick];
+    busy=false;win=pick;sync();zeig(items[pick]);$('live').textContent='Gezogen: '+items[pick];
     beep(523,.5,.15);setTimeout(()=>beep(784,.7,.15),130);
   };
   requestAnimationFrame(step);
@@ -173,7 +179,7 @@ addEventListener('paste',e=>{
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!/TEXTAREA|INPUT|BUTTON|SUMMARY/.test(e.target.tagName)){e.preventDefault();spin()}});
 
 let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
-$('list').value=s?.t??DEMO.join('\n');demo=s?.demo??true;$('auto').checked=!!s?.auto;$('snd').checked=s?.snd??true;
+$('list').value=clean(s?.t??DEMO.join('\n')).join('\n');demo=s?.demo??true;$('auto').checked=!!s?.auto;$('snd').checked=s?.snd??true;
 items=clean($('list').value);reset();sync();$('box').open=demo||!items.length;
 
 // Übergabe aus Things: ...#t=<Titel, mit Zeilenumbruch getrennt, URL-kodiert>. Der Teil nach # geht nie an den Server.

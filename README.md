@@ -8,6 +8,7 @@ Glücksrad für Todos als Web-App (PWA): Liste einfügen, drehen, eine Aufgabe z
 
 - Todos in Things markieren, Cmd+C, in der App Cmd+V (eine Zeile ist ein Todo); im Textfeld wird ergänzt, außerhalb die ganze Liste ersetzt
 - Am iPhone: Liste kopieren, dann in der App auf "Einfügen" tippen
+- Das Datum, das Things beim Kopieren voranstellt, wird entfernt; Einträge ohne Titel werden übersprungen
 - Drehen per Knopf, Klick aufs Rad oder Leertaste; jedes Todo hat die gleiche Chance
 - Gezogenes Todo vom Rad nehmen oder Titel kopieren
 - Farben: Gruvbox, gedämpft; Hell/Dunkel folgt dem System, offline nutzbar, installierbar
