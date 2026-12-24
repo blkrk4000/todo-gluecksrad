@@ -20,7 +20,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
 p{margin:0}
 main{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr)}
-#wheel{display:block;width:100%;height:min(360px,44dvh);cursor:pointer;touch-action:manipulation}
+#wheel{display:block;width:100%;height:min(94vw,50dvh);margin-top:8px;cursor:pointer;touch-action:manipulation}
 #wheel text{font-weight:600;fill:var(--ink)}#disc path{stroke:var(--bg)}
 .f0{fill:var(--f0)}.f1{fill:var(--f1)}.f2{fill:var(--f2)}.f3{fill:var(--f3)}
 #disc .win{fill:var(--acc)}#disc text.wt{fill:var(--on)}
@@ -46,12 +46,12 @@ small{font-size:14px;color:var(--soft)}
 [hidden]{display:none!important}
 @media(max-width:679px){#spin{flex:1 0 100%;min-height:52px}#take,#copy{flex:1}}
 @media(pointer:coarse){.touch{display:inline}.maus{display:none}#list{height:160px}}
-@media(min-width:680px){main{grid-template-columns:min(50vw,66dvh) minmax(0,1fr);align-items:center}#wheel{height:auto;aspect-ratio:292/430}#side{padding:16px clamp(20px,4vw,64px)}}
+@media(min-width:680px){main{grid-template-columns:min(50vw,98dvh,860px) minmax(0,580px);justify-content:center;align-items:center;padding-inline:16px}#wheel{height:auto;margin:0;aspect-ratio:430/396}#side{padding:16px 0 16px clamp(16px,3vw,48px)}}
 </style>
 </head>
 <body>
 <main>
-<svg id="wheel" viewBox="-60 -215 292 430" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="Rad mit allen Todos, Zeiger rechts">
+<svg id="wheel" viewBox="-198 -198 430 396" role="img" aria-label="Rad mit allen Todos, Zeiger rechts">
 <g id="disc"></g>
 <circle r="30" fill="var(--bg)"/>
 <path d="M224-14V14L178 0Z" fill="var(--acc)" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round"/>
@@ -70,7 +70,7 @@ small{font-size:14px;color:var(--soft)}
 <div class="row"><button id="paste">Einfügen</button><button id="clear">Leeren</button><button id="undo" disabled>Rückgängig</button></div>
 <div class="row" style="column-gap:24px;row-gap:0"><label class="c"><input type="checkbox" id="auto">Gezogenes beim nächsten Dreh entfernen</label>
 <label class="c"><input type="checkbox" id="snd" checked>Ton</label></div>
-<small>„Einfügen“ ersetzt die ganze Liste.<span class="maus"> Leertaste dreht das Rad.</span> v0.4.0</small>
+<small>„Einfügen“ ersetzt die ganze Liste.<span class="maus"> Leertaste dreht das Rad.</span> v0.4.1</small>
 </div>
 </details>
 </section>
