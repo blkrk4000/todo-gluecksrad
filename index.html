@@ -80,9 +80,9 @@ small{font-size:14px;color:var(--soft)}
 <textarea id="list" spellcheck="false"></textarea>
 <small id="hint">Das sind Beispiele. Beim ersten Einfügen einer Liste verschwinden sie.</small>
 <div class="row"><button id="paste">Einfügen</button><button id="clear">Leeren</button><button id="undo" disabled>Rückgängig</button></div>
-<div class="row" style="column-gap:24px;row-gap:0"><label class="c"><input type="checkbox" id="auto">Gezogenes beim nächsten Dreh entfernen</label>
+<div class="row" style="column-gap:24px;row-gap:0"><label class="c"><input type="checkbox" id="auto">Gezogenes beim nächsten Dreh als erledigt eintragen</label>
 <label class="c"><input type="checkbox" id="snd" checked>Ton</label></div>
-<small>„Einfügen“ ersetzt die ganze Liste.<span class="maus"> Leertaste dreht das Rad.</span> v0.6.0</small>
+<small>„Einfügen“ ersetzt die ganze Liste.<span class="maus"> Leertaste dreht das Rad.</span> v0.6.1</small>
 </div>
 </details>
 </section>
@@ -148,7 +148,8 @@ function drawLog(){
 }
 const reset=m=>{win=-1;zeig(m||(items.length?'Bereit zum Drehen':'Liste einfügen und drehen'))};
 function put(t,m,neu=log){back={t:$('list').value,log};log=neu;$('list').value=t;items=clean(t);reset(m);sync()}
-function takeOff(neu){put(items.filter((_,i)=>i!==win).join('\n'),items.length>1?'Bereit zum Drehen':'Rad ist leer',neu)}
+// Einziger Weg vom Rad: immer mit Eintrag im Protokoll. Der Titel bleibt stehen, weil der Zeiger danach auf ein Nachbarfeld zeigt
+function takeOff(){const t=items[win];put(items.filter((_,i)=>i!==win).join('\n'),'✓ '+t,[...log,{t,z:Date.now()}]);$('now').className='ruhig'}
 
 function beep(f,d,v){if(!$('snd').checked||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
   o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
@@ -176,7 +177,7 @@ function spin(){
 }
 
 $('spin').onclick=$('wheel').onclick=spin;
-$('take').onclick=()=>takeOff([...log,{t:items[win],z:Date.now()}]);
+$('take').onclick=takeOff;
 $('logback').onclick=()=>{const e=log.at(-1);demo=false;put([...items,e.t].join('\n'),'',log.slice(0,-1))};
 $('logclear').onclick=()=>{if(confirm('Protokoll wirklich leeren?'))put($('list').value,'',[])};
 $('logcopy').onclick=async()=>{let m='Kopiert';try{await navigator.clipboard.writeText(log.map(e=>e.t).join('\n'))}catch{m='Kopieren nicht möglich'}
