@@ -71,7 +71,7 @@ small{font-size:14px;color:var(--soft)}
 <div class="row"><button id="paste">Einfügen</button><button id="clear">Leeren</button><button id="undo" disabled>Rückgängig</button></div>
 <div class="row" style="column-gap:24px;row-gap:0"><label class="c"><input type="checkbox" id="auto">Gezogenes beim nächsten Dreh entfernen</label>
 <label class="c"><input type="checkbox" id="snd" checked>Ton</label></div>
-<small>„Einfügen“ ersetzt die ganze Liste.<span class="maus"> Leertaste dreht das Rad.</span> v0.5.0</small>
+<small>„Einfügen“ ersetzt die ganze Liste.<span class="maus"> Leertaste dreht das Rad.</span> v0.5.1</small>
 </div>
 </details>
 </section>
@@ -141,7 +141,7 @@ function spin(){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
   const n=items.length,a=360/n,pick=Math.floor(rnd()*n),at=(pick+.35+rnd()*.3)*a;
   const from=rot%360,to=from+360*4+(((ZEIGER-at-from)%360)+360)%360;
-  const ms=matchMedia('(prefers-reduced-motion:reduce)').matches?0:5000;
+  const ms=5000; // bewusst auch bei „Bewegung reduzieren“: der Dreh wird selbst ausgelöst
   win=-1;busy=true;sync();zeig('Dreht …',true);
   let t0=null,last=-1;
   const step=t=>{
