@@ -1,4 +1,4 @@
-const V = "todo-gluecksrad-0.5.2";
+const V = "todo-gluecksrad-0.6.0";
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-180.png", "fonts/familjen-grotesk.woff2"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));

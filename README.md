@@ -30,3 +30,7 @@ Entwickelt mit Claude.
 ## Lizenz
 
 MIT. Schrift Familjen Grotesk: SIL Open Font License (siehe `fonts/`).
+
+## Erledigt-Protokoll
+
+„✓ Erledigt“ nimmt das gezogene Todo vom Rad und merkt es mit Uhrzeit. Unter „… erledigt“ lässt sich die Liste ansehen, kopieren und leeren. Things selbst wird nicht verändert.

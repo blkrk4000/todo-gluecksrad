@@ -44,6 +44,9 @@ details[open] summary::before{transform:rotate(45deg)}
 label.c{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
 .c input{width:20px;height:20px;accent-color:var(--acc);flex:none}
 small{font-size:14px;color:var(--soft)}
+#log{margin:0;padding:0;list-style:none;max-height:30dvh;overflow-y:auto;user-select:text}
+#log li{display:flex;gap:10px;padding:3px 0;overflow-wrap:anywhere}
+#log time{flex:none;color:var(--soft);font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
 @media(max-width:679px){#spin{flex:1 0 100%;min-height:52px}#take,#copy{flex:1}}
 @media(pointer:coarse){.touch{display:inline}.maus{display:none}#list{height:160px}}
@@ -60,8 +63,16 @@ small{font-size:14px;color:var(--soft)}
 <section id="side">
 <h1>Todo-Glücksrad</h1>
 <p id="now">Bereit zum Drehen</p>
-<div class="row"><button id="spin">Drehen</button><button id="take">Vom Rad nehmen</button><button id="copy">Titel kopieren</button></div>
+<div class="row"><button id="spin">Drehen</button><button id="take">✓ Erledigt</button><button id="copy">Titel kopieren</button></div>
 <p id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+<details id="logbox" hidden>
+<summary id="logcount"></summary>
+<div class="in">
+<small>In Things abhaken, danach das Protokoll leeren.</small>
+<ul id="log"></ul>
+<div class="row"><button id="logcopy">Liste kopieren</button><button id="logback">Letzten zurück aufs Rad</button><button id="logclear">Protokoll leeren</button></div>
+</div>
+</details>
 <details id="box">
 <summary id="count">Todos</summary>
 <div class="in">
@@ -71,7 +82,7 @@ small{font-size:14px;color:var(--soft)}
 <div class="row"><button id="paste">Einfügen</button><button id="clear">Leeren</button><button id="undo" disabled>Rückgängig</button></div>
 <div class="row" style="column-gap:24px;row-gap:0"><label class="c"><input type="checkbox" id="auto">Gezogenes beim nächsten Dreh entfernen</label>
 <label class="c"><input type="checkbox" id="snd" checked>Ton</label></div>
-<small>„Einfügen“ ersetzt die ganze Liste.<span class="maus"> Leertaste dreht das Rad.</span> v0.5.2</small>
+<small>„Einfügen“ ersetzt die ganze Liste.<span class="maus"> Leertaste dreht das Rad.</span> v0.6.0</small>
 </div>
 </details>
 </section>
@@ -81,7 +92,7 @@ small{font-size:14px;color:var(--soft)}
 const $=i=>document.getElementById(i),KEY='todo-rad',NS='http://www.w3.org/2000/svg';
 const DEMO=['Lesen: 20 Seiten im Buch','Aufräumen: Schreibtisch','Bezahlen: Rechnung','Sortieren: Belege','Recherchieren: neue Kopfhörer','Anrufen: Werkstatt','Einstellen: Artikel bei eBay','Nerden: Shortcuts ausmisten'];
 const ZEIGER=90; // Grad im Uhrzeigersinn ab oben
-let items=[],rot=0,busy=false,win=-1,demo=true,back=null,ac=null;
+let items=[],rot=0,busy=false,win=-1,demo=true,back=null,ac=null,log=[];
 
 // Kästchen und Aufzählungszeichen weg; Erledigtes, Links und Überschriften ignorieren
 // Things kopiert das Datum mit ("25.12.2026 Titel")
@@ -94,7 +105,7 @@ const pasted=t=>{const b=t.split(/\r?\n/).filter(l=>BOX.test(l));return clean(b.
 
 // Anzeige mit fester Höhe: lange Titel werden kleiner statt die Seite zu verschieben
 const zeig=(t,ruhig)=>{const e=$('now');e.textContent=t.length>190?t.slice(0,189).trimEnd()+'…':t;e.style.setProperty('--k',t.length>95?.52:t.length>44?.7:1);e.className=ruhig?'ruhig':''};
-const state=()=>({t:$('list').value,demo,auto:$('auto').checked,snd:$('snd').checked});
+const state=()=>({t:$('list').value,demo,auto:$('auto').checked,snd:$('snd').checked,log});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}};
 const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
 const pt=(d,r)=>[r*Math.sin(d*Math.PI/180),-r*Math.cos(d*Math.PI/180)].map(x=>x.toFixed(2)).join(' ');
@@ -125,11 +136,19 @@ function sync(){
   $('count').textContent=items.length===1?'1 Todo auf dem Rad':items.length+' Todos auf dem Rad';
   $('hint').hidden=!demo;$('undo').disabled=busy||back===null;$('paste').disabled=busy;$('spin').disabled=busy||!items.length;
   $('clear').disabled=busy||!items.length;$('list').disabled=busy;for(const b of ['take','copy'])$(b).disabled=busy||win<0;
-  draw();save();
+  draw();drawLog();save();
+}
+// Protokoll der erledigten Todos, bleibt bis „Protokoll leeren“ gespeichert
+function drawLog(){
+  $('logbox').hidden=!log.length;$('logcount').textContent=log.length+' erledigt';
+  $('log').replaceChildren(...log.map(e=>{const li=document.createElement('li'),z=document.createElement('time'),d=new Date(e.z);
+    z.textContent=d.toLocaleString('de-DE',d.toDateString()===new Date().toDateString()?{hour:'2-digit',minute:'2-digit'}:{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    li.append(z,e.t);return li}));
+  $('logback').disabled=$('logclear').disabled=busy;
 }
 const reset=m=>{win=-1;zeig(m||(items.length?'Bereit zum Drehen':'Liste einfügen und drehen'))};
-function put(t,m){back=$('list').value;$('list').value=t;items=clean(t);reset(m);sync()}
-function takeOff(){const t=items[win];put(items.filter((_,i)=>i!==win).join('\n'),items.length>1?'Bereit zum Drehen':'Rad ist leer');return t}
+function put(t,m,neu=log){back={t:$('list').value,log};log=neu;$('list').value=t;items=clean(t);reset(m);sync()}
+function takeOff(neu){put(items.filter((_,i)=>i!==win).join('\n'),items.length>1?'Bereit zum Drehen':'Rad ist leer',neu)}
 
 function beep(f,d,v){if(!$('snd').checked||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
   o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
@@ -157,7 +176,11 @@ function spin(){
 }
 
 $('spin').onclick=$('wheel').onclick=spin;
-$('take').onclick=takeOff;
+$('take').onclick=()=>takeOff([...log,{t:items[win],z:Date.now()}]);
+$('logback').onclick=()=>{const e=log.at(-1);demo=false;put([...items,e.t].join('\n'),'',log.slice(0,-1))};
+$('logclear').onclick=()=>{if(confirm('Protokoll wirklich leeren?'))put($('list').value,'',[])};
+$('logcopy').onclick=async()=>{let m='Kopiert';try{await navigator.clipboard.writeText(log.map(e=>e.t).join('\n'))}catch{m='Kopieren nicht möglich'}
+  $('logcopy').textContent=m;setTimeout(()=>$('logcopy').textContent='Liste kopieren',1500)};
 $('copy').onclick=async()=>{let m='Kopiert';try{await navigator.clipboard.writeText(items[win])}catch{m='Kopieren nicht möglich'}
   $('copy').textContent=m;setTimeout(()=>$('copy').textContent='Titel kopieren',1500)};
 $('clear').onclick=()=>{demo=false;put('');$('list').focus()};
@@ -165,7 +188,7 @@ $('paste').onclick=async()=>{let neu=[],m='Kein Text kopiert';
   try{neu=pasted(await navigator.clipboard.readText())}catch{m='Nicht erlaubt'}
   if(neu.length&&!busy){demo=false;put(neu.join('\n'));$('box').open=false;return scrollTo(0,0)}
   $('paste').textContent=m;setTimeout(()=>$('paste').textContent='Einfügen',1800)};
-$('undo').onclick=()=>{const b=back;put(b);back=null;sync()};
+$('undo').onclick=()=>{const b=back;put(b.t,'',b.log);back=null;sync()};
 $('auto').onchange=$('snd').onchange=save;
 $('list').oninput=()=>{demo=false;items=clean($('list').value);reset();sync()};
 addEventListener('paste',e=>{
@@ -180,7 +203,7 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!/TEXTAREA|INPUT|
 
 let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
 $('list').value=clean(s?.t??DEMO.join('\n')).join('\n');demo=s?.demo??true;$('auto').checked=!!s?.auto;$('snd').checked=s?.snd??true;
-items=clean($('list').value);reset();sync();$('box').open=demo||!items.length;
+log=s?.log??[];items=clean($('list').value);reset();sync();$('box').open=demo||!items.length;
 
 // Übergabe aus Things: ...#t=<Titel, mit Zeilenumbruch getrennt, URL-kodiert>. Der Teil nach # geht nie an den Server.
 function fromHash(){
