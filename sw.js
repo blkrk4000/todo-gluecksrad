@@ -1,7 +1,7 @@
-const V = "todo-gluecksrad-0.5.1";
+const V = "todo-gluecksrad-0.5.2";
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-180.png", "fonts/familjen-grotesk.woff2"];
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 // Nur eigene alte Caches: alle Apps auf blkrk4000.github.io teilen sich denselben Speicher
 self.addEventListener("activate", e => {
@@ -10,7 +10,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   e.respondWith(
-    fetch(e.request).then(r => {
+    fetch(e.request, { cache: "no-cache" }).then(r => {
       const c = r.clone();
       caches.open(V).then(ca => ca.put(e.request, c));
       return r;
